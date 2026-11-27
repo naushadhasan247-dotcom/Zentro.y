@@ -1,0 +1,41 @@
+name: Build Zentro APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -o zentro-4k-studio.zip
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Create .env file
+        run: |
+          cat << 'EOF' > .env
+          GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+          AGORA=${{ secrets.AGORA_APP_ID }}
+          ADMOB=${{ secrets.ADMOB_APP_ID }}
+          ADMOB_APP_ID=${{ secrets.ADMOB_APP_ID }}
+          ADMOB_REWARDED_UNIT_ID=${{ secrets.ADMOB_BANNER_ID }}
+          FACEBOOK_APP_ID=${{ secrets.FACEBOOK_APP_ID }}
+          FACEBOOK_CLIENT_TOKEN=${{ secrets.FACEBOOK_CLIENT_TOKEN }}
+          INSTA=${{ secrets.INSTA }}
+          EOF
+      - name: Build Debug APK
+        run: gradle assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zentro-App-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
